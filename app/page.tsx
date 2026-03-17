@@ -8,6 +8,7 @@ import {
   Star, ChevronLeft, ChevronRight, TrendingUp, Shield, Heart,
   Phone, X, Activity, Users, Target
 } from "lucide-react";
+import { FloatingParticles, TiltCard, ScrollReveal, StaggerOnScroll, StaggerChild } from "@/components/AnimatedComponents";
 
 /* ── data ── */
 const heroSlides = [
@@ -140,16 +141,19 @@ function useCountUp(target: number, inView: boolean, duration = 1800) {
   return count;
 }
 
-function StatNumber({ value, suffix = "", label }: { value: number; suffix?: string; label: string }) {
+function StatNumber({ value, suffix = "", label, card = false }: { value: number; suffix?: string; label: string; card?: boolean }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const count = useCountUp(value, inView);
   return (
-    <motion.div ref={ref} initial={{ opacity: 0, y: 30 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6 }}>
-      <motion.div whileHover={{ scale: 1.08 }}>
-        <div className="text-5xl font-black text-white mb-1 leading-none tabular-nums">{count}{suffix}</div>
-        <div className="text-sm text-white/70 font-medium">{label}</div>
-      </motion.div>
+    <motion.div ref={ref} initial={{ opacity: 0, y: 30 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6 }}
+      whileHover={{ scale: 1.06, y: -6 }}
+      className="text-center rounded-2xl py-8 px-4"
+      style={card ? { background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.2)", backdropFilter: "blur(10px)" } : {}}>
+      <div className="font-black leading-none mb-2 tabular-nums" style={{ fontSize: "clamp(2.4rem, 5vw, 3.5rem)", color: "#fff", textShadow: "0 2px 16px rgba(0,0,0,0.2)" }}>
+        {count}{suffix}
+      </div>
+      <div className="text-sm font-semibold tracking-wide" style={{ color: "rgba(255,255,255,0.8)" }}>{label}</div>
     </motion.div>
   );
 }
@@ -338,40 +342,87 @@ export default function HomePage() {
       {/* ═══════════════════════════════════════════
           4 PILLARS
       ═══════════════════════════════════════════ */}
-      <section className="section-pad" style={{ background: "var(--bg-primary)" }}>
-        <div className="max-w-7xl mx-auto px-4">
+      <section className="section-pad relative overflow-hidden" style={{ background: "var(--bg-primary)" }}>
+        <FloatingParticles count={14} color="rgba(14,165,233,0.12)" />
+        <div className="glow-orb absolute -top-20 -right-20 w-80 h-80 opacity-20" style={{ background: "radial-gradient(circle, #0EA5E9, transparent 70%)" }} />
+        <div className="max-w-7xl mx-auto px-4 relative">
           <SectionHeader badge="Our Foundation" title="The 4-Pillar" highlight="Model" sub="Medical · Nutrition · Fitness · Lifestyle — all working together, not in isolation." />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {pillars.map((p, i) => {
+          <StaggerOnScroll className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" stagger={0.13}>
+            {pillars.map((p) => {
               const Icon = p.icon;
               return (
-                <FadeIn key={p.title} delay={i * 0.12}>
-                  <motion.div className="card-3d p-7 h-full relative overflow-hidden group cursor-default"
-                    whileHover={{ y: -8, boxShadow: `0 24px 60px ${p.color}25` }}
-                    transition={{ type: "spring", stiffness: 300, damping: 20 }}>
-                    <div className="absolute top-3 right-4 text-6xl font-black opacity-5 select-none" style={{ color: p.color }}>{p.num}</div>
-                    <motion.div whileHover={{ rotate: [0, -10, 10, 0], scale: 1.12 }} transition={{ duration: 0.4 }}
-                      className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5" style={{ background: p.bg, color: p.color }}>
+                <StaggerChild key={p.title}>
+                  <motion.div
+                    className="card-3d p-7 h-full relative overflow-hidden cursor-default"
+                    initial="rest"
+                    whileHover="hover"
+                    animate="rest"
+                    transition={{ type: "spring", stiffness: 300, damping: 22 }}
+                    variants={{
+                      rest: { y: 0, boxShadow: "0 0 0 0px rgba(0,0,0,0)", borderColor: "var(--border)" },
+                      hover: { y: -10, boxShadow: `0 24px 60px ${p.color}30`, borderColor: p.color },
+                    }}
+                    style={{ border: "1px solid var(--border)" }}
+                  >
+                    {/* faded number */}
+                    <motion.div
+                      className="absolute top-3 right-4 text-6xl font-black select-none"
+                      variants={{ rest: { opacity: 0.05 }, hover: { opacity: 0.15 } }}
+                      transition={{ duration: 0.3 }}
+                      style={{ color: p.color }}
+                    >{p.num}</motion.div>
+
+                    {/* Icon */}
+                    <motion.div
+                      className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5"
+                      style={{ background: p.bg, color: p.color }}
+                      variants={{ rest: { scale: 1, rotate: 0 }, hover: { scale: 1.15, rotate: 8 } }}
+                      transition={{ duration: 0.35 }}
+                    >
                       <Icon size={26} />
                     </motion.div>
+
                     <h3 className="text-lg font-bold mb-2" style={{ color: "var(--text-primary)" }}>{p.title}</h3>
                     <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{p.desc}</p>
-                    <motion.div className="absolute bottom-0 left-0 h-1 rounded-b-3xl"
-                      initial={{ width: 0 }} whileHover={{ width: "100%" }} transition={{ duration: 0.4 }}
-                      style={{ background: `linear-gradient(90deg, ${p.color}, transparent)` }} />
+
+                    {/* Bottom accent bar — driven by parent hover variant */}
+                    <motion.div
+                      className="absolute bottom-0 left-0 h-1 rounded-b-3xl"
+                      variants={{ rest: { width: "0%" }, hover: { width: "100%" } }}
+                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ background: `linear-gradient(90deg, ${p.color}, transparent)` }}
+                    />
+
+                    {/* Top accent bar */}
+                    <motion.div
+                      className="absolute top-0 left-0 h-0.5 rounded-t-3xl"
+                      variants={{ rest: { width: "0%" }, hover: { width: "100%" } }}
+                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ background: `linear-gradient(90deg, ${p.color}, transparent)` }}
+                    />
+
+                    {/* Radial glow overlay */}
+                    <motion.div
+                      className="absolute inset-0 rounded-3xl pointer-events-none"
+                      variants={{ rest: { opacity: 0 }, hover: { opacity: 1 } }}
+                      transition={{ duration: 0.3 }}
+                      style={{ background: `radial-gradient(circle at 30% 20%, ${p.color}12, transparent 65%)` }}
+                    />
                   </motion.div>
-                </FadeIn>
+                </StaggerChild>
               );
             })}
-          </div>
+          </StaggerOnScroll>
         </div>
       </section>
 
       {/* ═══════════════════════════════════════════
           ABOUT
       ═══════════════════════════════════════════ */}
-      <section className="section-pad" style={{ background: "var(--bg-secondary)" }}>
-        <div className="max-w-7xl mx-auto px-4">
+      <section className="section-pad relative overflow-hidden" style={{ background: "var(--bg-secondary)" }}>
+        <FloatingParticles count={8} color="rgba(16,185,129,0.1)" />
+        <div className="glow-orb absolute -bottom-24 -left-24 w-72 h-72 opacity-15" style={{ background: "radial-gradient(circle, #10B981, transparent 70%)" }} />
+        <div className="max-w-7xl mx-auto px-4 relative">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <FadeIn direction="left">
               <div className="relative">
@@ -567,57 +618,63 @@ export default function HomePage() {
       {/* ═══════════════════════════════════════════
           WHY DIFFERENT
       ═══════════════════════════════════════════ */}
-      <section className="section-pad" style={{ background: "var(--bg-primary)" }}>
-        <div className="max-w-7xl mx-auto px-4">
+      <section className="section-pad relative overflow-hidden" style={{ background: "var(--bg-primary)" }}>
+        <FloatingParticles count={10} color="rgba(99,102,241,0.1)" />
+        <div className="glow-orb absolute top-10 left-1/2 -translate-x-1/2 w-96 h-48 opacity-10" style={{ background: "radial-gradient(ellipse, #6366F1, transparent 70%)" }} />
+        <div className="max-w-7xl mx-auto px-4 relative">
           <SectionHeader badge="Why WelloraFit" title="What Makes Us" highlight="Different" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <StaggerOnScroll className="grid grid-cols-1 md:grid-cols-3 gap-6" stagger={0.15}>
             {[
               { icon: Shield, title: "Integrated & Medically Aligned Nutrition", desc: "Our nutrition plans are medically aligned, not trend-based. Dietitians work in close coordination with doctors.", color: "#0EA5E9", gradient: "linear-gradient(135deg, #0EA5E9, #38BDF8)" },
               { icon: TrendingUp, title: "Personalized Fitness & Lifestyle", desc: "Fitness plans carefully adjusted to your specific nutrition and health status for long-term adherence.", color: "#F59E0B", gradient: "linear-gradient(135deg, #F59E0B, #FBBF24)" },
               { icon: Heart, title: "Truly Multidisciplinary Care", desc: "A complete care model integrating all aspects of your well-being for comprehensive, lasting support.", color: "#10B981", gradient: "linear-gradient(135deg, #10B981, #34D399)" },
-            ].map((item, i) => {
+            ].map((item) => {
               const Icon = item.icon;
               return (
-                <FadeIn key={item.title} delay={i * 0.15}>
-                  <motion.div className="card-3d p-8 h-full relative overflow-hidden group cursor-default"
-                    whileHover={{ y: -8, boxShadow: `0 24px 60px ${item.color}22` }}
-                    transition={{ type: "spring", stiffness: 280, damping: 20 }}>
-                    <div className="absolute top-0 left-0 right-0 h-1 rounded-t-3xl" style={{ background: item.gradient }} />
-                    {/* Animated glow on hover */}
-                    <motion.div className="absolute inset-0 opacity-0 group-hover:opacity-100 rounded-3xl transition-opacity duration-500 pointer-events-none"
-                      style={{ background: `radial-gradient(circle at 30% 30%, ${item.color}10, transparent 70%)` }} />
-                    <motion.div whileHover={{ scale: 1.15, rotate: 5 }} className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 text-white shadow-lg" style={{ background: item.gradient }}>
-                      <Icon size={28} />
-                    </motion.div>
-                    <h3 className="text-lg font-bold mb-3" style={{ color: "var(--text-primary)" }}>{item.title}</h3>
-                    <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{item.desc}</p>
-                  </motion.div>
-                </FadeIn>
+                <StaggerChild key={item.title}>
+                  <TiltCard className="h-full" intensity={8}>
+                    <div className="card-3d p-8 h-full relative overflow-hidden group cursor-default">
+                      <div className="absolute top-0 left-0 right-0 h-1 rounded-t-3xl" style={{ background: item.gradient }} />
+                      <motion.div className="absolute inset-0 opacity-0 group-hover:opacity-100 rounded-3xl transition-opacity duration-500 pointer-events-none"
+                        style={{ background: `radial-gradient(circle at 30% 30%, ${item.color}10, transparent 70%)` }} />
+                      <motion.div whileHover={{ scale: 1.15, rotate: 5 }} className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 text-white shadow-lg" style={{ background: item.gradient }}>
+                        <Icon size={28} />
+                      </motion.div>
+                      <h3 className="text-lg font-bold mb-3" style={{ color: "var(--text-primary)" }}>{item.title}</h3>
+                      <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{item.desc}</p>
+                    </div>
+                  </TiltCard>
+                </StaggerChild>
               );
             })}
-          </div>
+          </StaggerOnScroll>
         </div>
       </section>
 
       {/* ═══════════════════════════════════════════
           STATS BAND — count-up animation
       ═══════════════════════════════════════════ */}
-      <section className="py-16 relative overflow-hidden" style={{ background: "linear-gradient(135deg, #0EA5E9 0%, #0284C7 50%, #10B981 100%)" }}>
-        {/* Animated background rings */}
+      <section className="py-20 relative overflow-hidden" style={{ background: "linear-gradient(135deg, #0284C7 0%, #0EA5E9 50%, #10B981 100%)" }}>
+        <FloatingParticles count={16} color="rgba(255,255,255,0.18)" />
+        <div className="absolute inset-0 pointer-events-none" style={{ background: "rgba(0,0,0,0.12)" }} />
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           {[...Array(3)].map((_, i) => (
             <motion.div key={i} className="absolute rounded-full"
-              style={{ width: `${200 + i * 120}px`, height: `${200 + i * 120}px`, border: "1px solid rgba(255,255,255,0.1)", left: `${20 + i * 25}%`, top: "50%", transform: "translateY(-50%)" }}
-              animate={{ scale: [1, 1.08, 1], opacity: [0.3, 0.6, 0.3] }}
-              transition={{ repeat: Infinity, duration: 3 + i, ease: "easeInOut", delay: i * 0.8 }} />
+              style={{ width: `${220 + i * 140}px`, height: `${220 + i * 140}px`, border: "1px solid rgba(255,255,255,0.1)", left: `${10 + i * 30}%`, top: "50%", transform: "translateY(-50%)" }}
+              animate={{ scale: [1, 1.08, 1], opacity: [0.25, 0.5, 0.25] }}
+              transition={{ repeat: Infinity, duration: 4 + i, ease: "easeInOut", delay: i * 0.8 }} />
           ))}
         </div>
-        <div className="max-w-7xl mx-auto px-4 relative">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <StatNumber value={500} suffix="+" label="Happy Customers" />
-            <StatNumber value={300} suffix="+" label="Successful Transformations" />
-            <StatNumber value={74} suffix="+" label="Health Markers Assessed" />
-            <StatNumber value={4} label="Integrated Pillars" />
+        <div className="max-w-5xl mx-auto px-4 relative z-10">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {[
+              { value: 500, suffix: "+", label: "Happy Customers" },
+              { value: 300, suffix: "+", label: "Successful Transformations" },
+              { value: 74,  suffix: "+", label: "Health Markers Assessed" },
+              { value: 4,   suffix: "",  label: "Integrated Pillars" },
+            ].map((s) => (
+              <StatNumber key={s.label} value={s.value} suffix={s.suffix} label={s.label} card />
+            ))}
           </div>
         </div>
       </section>
@@ -696,8 +753,10 @@ export default function HomePage() {
       {/* ═══════════════════════════════════════════
           BLOG
       ═══════════════════════════════════════════ */}
-      <section className="section-pad" style={{ background: "var(--bg-primary)" }}>
-        <div className="max-w-7xl mx-auto px-4">
+      <section className="section-pad relative overflow-hidden" style={{ background: "var(--bg-primary)" }}>
+        <FloatingParticles count={10} color="rgba(245,158,11,0.1)" />
+        <div className="glow-orb absolute -bottom-16 right-0 w-64 h-64 opacity-10" style={{ background: "radial-gradient(circle, #F59E0B, transparent 70%)" }} />
+        <div className="max-w-7xl mx-auto px-4 relative">
           <SectionHeader badge="Knowledge Hub" title="Latest from" highlight="Our Blog" sub="Science-backed insights on weight loss, nutrition, and metabolic health." />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {blogs.map((b, i) => (
